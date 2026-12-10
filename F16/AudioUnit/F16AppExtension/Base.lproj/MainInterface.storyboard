@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="22505" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" colorMatched="YES" initialViewController="BYZ-38-t0r">
+    <device id="retina6_12" orientation="portrait" appearance="light"/>
+    <dependencies>
+        <deployment identifier="iOS"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="22504"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+    </dependencies>
+    <scenes>
+        <!--View Controller-->
+        <scene sceneID="tne-QT-ifu">
+            <objects>
+                <viewController id="BYZ-38-t0r" customClass="F16ViewController" customModule="F16Framework" sceneMemberID="viewController">
+                    <layoutGuides>
+                        <viewControllerLayoutGuide type="top" id="Sch-eA-Ahi"/>
+                        <viewControllerLayoutGuide type="bottom" id="Jt0-XH-z1m"/>
+                    </layoutGuides>
+                    <view key="view" contentMode="scaleToFill" id="8bC-Xf-vdC">
+                        <rect key="frame" x="0.0" y="0.0" width="2048" height="670"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <imageView userInteractionEnabled="NO" contentMode="scaleToFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" fixedFrame="YES" image="Blamsoft.png" translatesAutoresizingMaskIntoConstraints="NO" id="0fj-y7-jik">
+                                <rect key="frame" x="356" y="397" width="137" height="18"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+                            </imageView>
+                            <view contentMode="scaleToFill" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="zft-7O-yxC" customClass="BWCircularSlider" customModule="F16Framework">
+                                <rect key="frame" x="664" y="287" width="77" height="112"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+                                <color key="backgroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                <userDefinedRuntimeAttributes>
+                                    <userDefinedRuntimeAttribute type="number" keyPath="knobValue">
+                                        <real key="value" value="0.25"/>
+                                    </userDefinedRuntimeAttribute>
+                                    <userDefinedRuntimeAttribute type="string" keyPath="labelText" value="Frequency"/>
+                                    <userDefinedRuntimeAttribute type="boolean" keyPath="zeroCenter" value="NO"/>
+                                    <userDefinedRuntimeAttribute type="string" keyPath="unitsText" value="Hz"/>
+                                </userDefinedRuntimeAttributes>
+                                <connections>
+                                    <action selector="frequencySliderChanged:" destination="BYZ-38-t0r" eventType="editingChanged" id="Hx9-sC-ng6"/>
+                                    <action selector="frequencySliderDidBegin:" destination="BYZ-38-t0r" eventType="editingDidBegin" id="cuv-La-uY1"/>
+                                    <action selector="frequencySliderDidEnd:" destination="BYZ-38-t0r" eventType="editingDidEnd" id="HiV-JN-hmW"/>
+                                </connections>
+                            </view>
+                            <view contentMode="scaleToFill" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="VJW-Pm-YSY" customClass="LinearSlider" customModule="F16Framework">
+                                <rect key="frame" x="119" y="182" width="79" height="83"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+                                <color key="backgroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                <userDefinedRuntimeAttributes>
+                                    <userDefinedRuntimeAttribute type="number" keyPath="knobValue">
+                                        <real key="value" value="0.25"/>
+                                    </userDefinedRuntimeAttribute>
+                                    <userDefinedRuntimeAttribute type="string" keyPath="labelText" value="Saturation"/>
+                                </userDefinedRuntimeAttributes>
+                                <connections>
+                                    <action selector="saturationSliderChanged:" destination="BYZ-38-t0r" eventType="editingChanged" id="mrL-yr-jb0"/>
+                                    <action selector="saturationSliderDidBegin:" destination="BYZ-38-t0r" eventType="editingDidBegin" id="Hiz-xN-c3r"/>
+                                    <action selector="saturationSliderDidEnd:" destination="BYZ-38-t0r" eventType="editingDidEnd" id="0aD-8K-0Dv"/>
+                                </connections>
+                            </view>
+                            <view contentMode="scaleToFill" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Ker-7p-3Qb" customClass="FilterView" customModule="F16Framework">
+                                <rect key="frame" x="230" y="190" width="416" height="185"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+                                <color key="backgroundColor" red="0.0" green="0.0" blue="0.0" alpha="0.0" colorSpace="custom" customColorSpace="sRGB"/>
+                            </view>
+                            <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" fixedFrame="YES" image="F16Logo.png" translatesAutoresizingMaskIntoConstraints="NO" id="S7X-hb-Yio">
+                                <rect key="frame" x="313" y="139" width="180" height="50"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+                            </imageView>
+                            <view contentMode="scaleToFill" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="CL6-51-NjK" customClass="BWCircularSlider" customModule="F16Framework">
+                                <rect key="frame" x="112" y="287" width="93" height="95"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+                                <color key="backgroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                <userDefinedRuntimeAttributes>
+                                    <userDefinedRuntimeAttribute type="number" keyPath="knobValue">
+                                        <real key="value" value="1"/>
+                                    </userDefinedRuntimeAttribute>
+                                    <userDefinedRuntimeAttribute type="string" keyPath="labelText" value="Mix"/>
+                                    <userDefinedRuntimeAttribute type="boolean" keyPath="zeroCenter" value="NO"/>
+                                    <userDefinedRuntimeAttribute type="string" keyPath="unitsText" value="%"/>
+                                </userDefinedRuntimeAttributes>
+                                <connections>
+                                    <action selector="mixSliderChanged:" destination="BYZ-38-t0r" eventType="editingChanged" id="rRn-oh-AdL"/>
+                                    <action selector="mixSliderDidBegin:" destination="BYZ-38-t0r" eventType="editingDidBegin" id="XV6-u3-Kvy"/>
+                                    <action selector="mixSliderDidEnd:" destination="BYZ-38-t0r" eventType="editingDidEnd" id="W2j-Z0-PrC"/>
+                                </connections>
+                            </view>
+                            <view contentMode="scaleToFill" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="UHa-KH-rYz" customClass="DropdownBox" customModule="F16Framework">
+                                <rect key="frame" x="508" y="113" width="132" height="102"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+                                <color key="backgroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                <connections>
+                                    <action selector="modeChange:" destination="BYZ-38-t0r" eventType="touchUpInside" id="fxs-aa-Bv0"/>
+                                </connections>
+                            </view>
+                            <view contentMode="scaleToFill" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="YYQ-A6-3Xf" customClass="LinearSlider" customModule="F16Framework">
+                                <rect key="frame" x="664" y="160" width="79" height="83"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+                                <color key="backgroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                <userDefinedRuntimeAttributes>
+                                    <userDefinedRuntimeAttribute type="number" keyPath="knobValue">
+                                        <real key="value" value="0.25"/>
+                                    </userDefinedRuntimeAttribute>
+                                    <userDefinedRuntimeAttribute type="string" keyPath="labelText" value="Resonance"/>
+                                </userDefinedRuntimeAttributes>
+                                <connections>
+                                    <action selector="resonanceSliderChanged:" destination="BYZ-38-t0r" eventType="editingChanged" id="Mnq-Bb-YSL"/>
+                                    <action selector="resonanceSliderDidBegin:" destination="BYZ-38-t0r" eventType="editingDidBegin" id="PP5-0b-9Oy"/>
+                                    <action selector="resonanceSliderDidEnd:" destination="BYZ-38-t0r" eventType="editingDidEnd" id="Pfu-zc-4S5"/>
+                                </connections>
+                            </view>
+                        </subviews>
+                        <color key="backgroundColor" red="0.66666668653488159" green="0.66666668653488159" blue="0.66666668653488159" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                    </view>
+                    <freeformSimulatedSizeMetrics key="simulatedDestinationMetrics"/>
+                    <size key="freeformSize" width="2048" height="670"/>
+                    <connections>
+                        <outlet property="blamsoftLogo" destination="0fj-y7-jik" id="DYf-0t-7yj"/>
+                        <outlet property="bodeView" destination="Ker-7p-3Qb" id="u6h-D3-lbb"/>
+                        <outlet property="f16Logo" destination="S7X-hb-Yio" id="TPt-y4-lw8"/>
+                        <outlet property="frequencySlider" destination="zft-7O-yxC" id="3HR-Dd-mbV"/>
+                        <outlet property="mixSlider" destination="CL6-51-NjK" id="Dha-4X-InK"/>
+                        <outlet property="modeBox" destination="UHa-KH-rYz" id="RJa-b7-P0G"/>
+                        <outlet property="resonanceSlider" destination="YYQ-A6-3Xf" id="7tW-oG-Kbu"/>
+                        <outlet property="saturationSlider" destination="VJW-Pm-YSY" id="Nt6-xU-zNP"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="dkx-z0-nzr" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="148.09160305343511" y="361.26760563380282"/>
+        </scene>
+    </scenes>
+    <resources>
+        <image name="Blamsoft.png" width="2644" height="340"/>
+        <image name="F16Logo.png" width="1347" height="172"/>
+    </resources>
+</document>
