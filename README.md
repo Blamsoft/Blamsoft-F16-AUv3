@@ -6,7 +6,7 @@ F-16 Filter is Blamsoft's analog-modeled filter as an Audio Unit v3 extension fo
 
 - Audio Unit component (type / subtype / manufacturer, from `F16/AudioUnit/F16AppExtension/Info.plist`): `aufx / fltr / blAm`
 - Bundle IDs: `com.blamsoft.*` (see the Xcode project)
-- Marketing version in the Xcode project: `1.2.0`
+- Marketing version in the Xcode project: `1.2.1`
 
 ## License
 
@@ -38,7 +38,7 @@ No proprietary SDK is needed: the project uses only Apple's iOS SDK (AudioToolbo
 2. In Signing & Capabilities, choose your own development team for each target (the original team ID was removed), and change the `com.blamsoft.*` bundle IDs if you will sign the app yourself.
 3. Build and run the app scheme on an iOS device or simulator. The app registers the Audio Unit; Audio Unit hosts such as GarageBand, AUM or the included AUv3Host can then load it.
 
-The project was last set up for iOS deployment targets 10.0 and 12.0, so a current Xcode may ask to update project settings.
+The iOS deployment target is 15.0.
 
 ## What is not in this repository
 

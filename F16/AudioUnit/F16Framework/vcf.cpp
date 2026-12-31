@@ -147,6 +147,11 @@ void vcf_t::reset(void) {
     down_index_l = 0.0;
     up_index_r = 0.0;
     down_index_r = 0.0;
+    // Force the coefficient cache to rebuild for the current host sample rate.
+    freq_prev = -1;
+    res_prev = -1;
+    algorithm_prev = -1;
+    system_sample_rate_prev = 0;
 }
 
 TJBox_Float32 vcf_t::tick(int algorithm, int my_num, int system_sample_rate, int dec_post, TJBox_Float32 dec_amount, TJBox_Float32 freq, TJBox_Float32 res, int mode, TJBox_Float32 input) {
