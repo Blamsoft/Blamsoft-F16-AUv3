@@ -38,7 +38,7 @@ No proprietary SDK is needed: the project uses only Apple's iOS SDK (AudioToolbo
 2. In Signing & Capabilities, choose your own development team for each target (the original team ID was removed), and change the `com.blamsoft.*` bundle IDs if you will sign the app yourself.
 3. Build and run the app scheme on an iOS device or simulator. The app registers the Audio Unit; Audio Unit hosts such as GarageBand, AUM or the included AUv3Host can then load it.
 
-The project was last set up for iOS deployment targets 10.0 and 12.0, so a current Xcode may ask to update project settings.
+The iOS deployment target is 15.0.
 
 ## What is not in this repository
 

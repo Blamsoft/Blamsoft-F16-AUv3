@@ -23,6 +23,7 @@
 		081D9F281BF6EEAD00001B03 /* properties.h in Headers */ = {isa = PBXBuildFile; fileRef = 081D9F261BF6EEAD00001B03 /* properties.h */; };
 		0846B34A1BD846E200E0A540 /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 0846B3481BD846E200E0A540 /* Main.storyboard */; };
 		0846B34E1BD847AF00E0A540 /* UserManualViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0846B34D1BD847AF00E0A540 /* UserManualViewController.swift */; };
+		08F16A011BD847AF00E0A541 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08F16A021BD847AF00E0A541 /* SceneDelegate.swift */; };
 		0846B3501BD848CC00E0A540 /* F16UserManual.pdf in Resources */ = {isa = PBXBuildFile; fileRef = 0846B34F1BD848CC00E0A540 /* F16UserManual.pdf */; };
 		084E3B951C3C769F0073509C /* FilterView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 084E3B941C3C769F0073509C /* FilterView.swift */; };
 		084E3B981C4441970073509C /* vcf.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 084E3B961C4441970073509C /* vcf.cpp */; };
@@ -127,6 +128,7 @@
 		081D9F261BF6EEAD00001B03 /* properties.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = properties.h; path = F16Framework/properties.h; sourceTree = SOURCE_ROOT; };
 		0846B3491BD846E200E0A540 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = F16App/Base.lproj/Main.storyboard; sourceTree = SOURCE_ROOT; };
 		0846B34D1BD847AF00E0A540 /* UserManualViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = UserManualViewController.swift; path = F16App/UserManualViewController.swift; sourceTree = SOURCE_ROOT; };
+		08F16A021BD847AF00E0A541 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SceneDelegate.swift; path = F16App/SceneDelegate.swift; sourceTree = SOURCE_ROOT; };
 		0846B34F1BD848CC00E0A540 /* F16UserManual.pdf */ = {isa = PBXFileReference; lastKnownFileType = image.pdf; name = F16UserManual.pdf; path = F16App/F16UserManual.pdf; sourceTree = SOURCE_ROOT; };
 		0846B3511BD84B8500E0A540 /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		084E3B941C3C769F0073509C /* FilterView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = FilterView.swift; path = F16Framework/FilterView.swift; sourceTree = SOURCE_ROOT; };
@@ -200,6 +202,7 @@
 			isa = PBXGroup;
 			children = (
 				080438F21BC4A0E000DD6D3C /* AppDelegate.swift */,
+				08F16A021BD847AF00E0A541 /* SceneDelegate.swift */,
 				080438F31BC4A0E000DD6D3C /* Assets.xcassets */,
 				080438F51BC4A0E000DD6D3C /* LaunchScreen.storyboard */,
 				080438F91BC4A0E000DD6D3C /* Info.plist */,
@@ -508,6 +511,7 @@
 				080439001BC4A0E000DD6D3C /* ViewController.swift in Sources */,
 				0846B34E1BD847AF00E0A540 /* UserManualViewController.swift in Sources */,
 				080438FB1BC4A0E000DD6D3C /* AppDelegate.swift in Sources */,
+				08F16A011BD847AF00E0A541 /* SceneDelegate.swift in Sources */,
 				91236D8A1B08F66200734C5E /* SimplePlayEngine.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -671,7 +675,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				INFOPLIST_FILE = F16App/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
-				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				MARKETING_VERSION = 1.2.0;
 				MTL_ENABLE_DEBUG_INFO = YES;
@@ -723,7 +727,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				INFOPLIST_FILE = F16App/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
-				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				MARKETING_VERSION = 1.2.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
@@ -783,7 +787,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				INFOPLIST_FILE = F16Framework/Info.plist;
 				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
-				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
 				MARKETING_VERSION = 1.2.0;
 				MTL_ENABLE_DEBUG_INFO = YES;
@@ -842,7 +846,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				INFOPLIST_FILE = F16Framework/Info.plist;
 				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
-				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
 				MARKETING_VERSION = 1.2.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
@@ -901,7 +905,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				INFOPLIST_FILE = F16AppExtension/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
 				MARKETING_VERSION = 1.2.0;
 				MTL_ENABLE_DEBUG_INFO = YES;
@@ -952,7 +956,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				INFOPLIST_FILE = F16AppExtension/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
 				MARKETING_VERSION = 1.2.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
@@ -999,7 +1003,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 10.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				ONLY_ACTIVE_ARCH = YES;
 				TOOLCHAINS = default;
 			};
@@ -1035,7 +1039,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 10.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				TOOLCHAINS = default;
 			};
@@ -1081,7 +1085,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				INFOPLIST_FILE = AUv3Host/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 10.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				MARKETING_VERSION = 1.2.0;
 				MTL_ENABLE_DEBUG_INFO = YES;
@@ -1130,7 +1134,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				INFOPLIST_FILE = AUv3Host/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 10.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				MARKETING_VERSION = 1.2.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
