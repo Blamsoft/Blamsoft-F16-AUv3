@@ -45,6 +45,18 @@ static inline double squared(double x) {
     return x * x;
 }
 
+static inline float finiteParameter(float value, float low, float high) {
+	// std::min/std::max keep a NaN. A parameter event of NaN or Inf must not
+	// reach the filter or the dry/wet mix.
+	if (!(value >= low)) {
+		return low;
+	}
+	if (value > high) {
+		return high;
+	}
+	return value;
+}
+
 /*
 	FilterDSPKernel
 	Performs our filter signal processing.
@@ -98,6 +110,9 @@ public:
         resonance_value = 0.0;
         saturation_value = 0.0;
         mix = 1.0;
+        mode_prev = 0;
+        mode_check = 0;
+        delay_count = 0;
     }
     
     ~F16DSPKernel() {
@@ -114,30 +129,49 @@ public:
 	
 	void init(int channelCount, double inSampleRate) {
 		sampleRate = float(inSampleRate);
+		if (!(sampleRate >= 1.0f)) {
+			sampleRate = 44100.0f;
+		}
 		nyquist = 0.5 * sampleRate;
 		inverseNyquist = 1.0 / nyquist;
+		channelCount_ = channelCount;
 	}
 	
 	void reset() {
+        // Keep the current parameter goals and the host sample rate from init().
+        // Clear filter memory, the dry delay used for latency compensation, and
+        // the mode crossfade so a host reset does not leak the previous sound.
         state->reset();
+        state_prev->reset();
+        dry_delay_buf_l->clear();
+        dry_delay_buf_r->clear();
+        delay_count = 0;
+        cross_fader = 1.0f;
+        mode_check = modeValue;
+        mode_prev = modeValue;
+        frequency_value = frequencyRamper.goal();
+        resonance_value = resonanceRamper.goal();
+        saturation_value = saturationRamper.goal();
+        mix = mixRamper.goal() / 100.0;
+        exceededMaximumFrames = false;
 	}
 	
 	void setParameter(AUParameterAddress address, AUValue value) {
         switch (address) {
             case F16ParamMode:
-                modeValue = value;
+                modeValue = (int)finiteParameter(value, 0.0f, 15.0f);
                 break;
             case F16ParamFrequency:
-                frequencyRamper.set(value);
+                frequencyRamper.set(finiteParameter(value, 20.0f, 20000.0f));
                 break;
             case F16ParamResonance:
-                resonanceRamper.set(value);
+                resonanceRamper.set(finiteParameter(value, 0.0f, 10.0f));
                 break;
             case F16ParamSaturation:
-                saturationRamper.set(value);
+                saturationRamper.set(finiteParameter(value, 0.0f, 10.0f));
                 break;
             case F16ParamMix:
-                mixRamper.set(value);
+                mixRamper.set(finiteParameter(value, 0.0f, 100.0f));
                 break;
         }
 	}
@@ -163,19 +197,19 @@ public:
 	void startRamp(AUParameterAddress address, AUValue value, AUAudioFrameCount duration) override {
         switch (address) {
             case F16ParamMode:
-                modeValue = value;
+                modeValue = (int)finiteParameter(value, 0.0f, 15.0f);
                 break;
             case F16ParamFrequency:
-                frequencyRamper.startRamp(value, duration);
+                frequencyRamper.startRamp(finiteParameter(value, 20.0f, 20000.0f), duration);
                 break;
             case F16ParamResonance:
-                resonanceRamper.startRamp(value, duration);
+                resonanceRamper.startRamp(finiteParameter(value, 0.0f, 10.0f), duration);
                 break;
             case F16ParamSaturation:
-                saturationRamper.startRamp(value, duration);
+                saturationRamper.startRamp(finiteParameter(value, 0.0f, 10.0f), duration);
                 break;
             case F16ParamMix:
-                mixRamper.startRamp(value, duration);
+                mixRamper.startRamp(finiteParameter(value, 0.0f, 100.0f), duration);
                 break;
 		}
 	}
@@ -186,7 +220,35 @@ public:
 	}
 	
 	void process(AUAudioFrameCount frameCount, AUAudioFrameCount bufferOffset) override {
-        //printf("%d\n", frameCount);
+        if (!prepareRender(frameCount)) {
+            return;
+        }
+        renderRange(frameCount, bufferOffset);
+    }
+
+    void processWithEvents(AudioTimeStamp const *timestamp, AUAudioFrameCount frameCount, AURenderEvent const *events) {
+        if (!prepareRender(frameCount)) {
+            return;
+        }
+        DSPKernel::processWithEvents(timestamp, frameCount, events);
+    }
+
+private:
+    bool prepareRender(AUAudioFrameCount frameCount) {
+        if (inBufferListPtr == nullptr || outBufferListPtr == nullptr || frameCount > maximumFramesToRender) {
+            exceededMaximumFrames = true;
+            return false;
+        }
+        if (inBufferListPtr->mNumberBuffers < 1 || outBufferListPtr->mNumberBuffers < 1 ||
+            inBufferListPtr->mBuffers[0].mData == nullptr || outBufferListPtr->mBuffers[0].mData == nullptr) {
+            exceededMaximumFrames = true;
+            return false;
+        }
+        exceededMaximumFrames = false;
+        return true;
+    }
+
+    void renderRange(AUAudioFrameCount frameCount, AUAudioFrameCount bufferOffset) {
         int mode = modeValue;
         if (mode != mode_check) {
             cross_fader = 0;
@@ -198,7 +260,7 @@ public:
             float4x32 f_in = {1.0f, 0.0, 0.0, 0.0};
             float4x32 f_out = state->tick_simd(false, 2, sampleRate, false, 0.0, frequency_value, resonance_value, 16, f_in);
             delay_count = 0;
-            while (f_out[0] < 0.1) {
+            while (f_out[0] < 0.1 && delay_count < 4094) {
                 f_out = state->tick_simd(false, 2, sampleRate, false, 0.0, frequency_value, resonance_value, 16, f_in);
                 delay_count++;
             }
@@ -222,7 +284,11 @@ public:
     
             TJBox_AudioSample *input_buffers[2];
             input_buffers[0] = (float*)inBufferListPtr->mBuffers[0].mData + bufferOffset + i;
-            input_buffers[1] = (float*)inBufferListPtr->mBuffers[1].mData + bufferOffset + i;
+            if (inBufferListPtr->mNumberBuffers > 1 && inBufferListPtr->mBuffers[1].mData != nullptr) {
+                input_buffers[1] = (float*)inBufferListPtr->mBuffers[1].mData + bufferOffset + i;
+            } else {
+                input_buffers[1] = input_buffers[0];
+            }
             
             TJBox_AudioSample *output_buffers[2];
             output_buffers[0] = outputl + i;
@@ -250,19 +316,26 @@ public:
         
         TJBox_AudioSample *output_buffers[2];
         output_buffers[0] = (float*)outBufferListPtr->mBuffers[0].mData + bufferOffset;
-        output_buffers[1] = (float*)outBufferListPtr->mBuffers[1].mData + bufferOffset;
+        bool stereoOut = outBufferListPtr->mNumberBuffers > 1 && outBufferListPtr->mBuffers[1].mData != nullptr;
+        output_buffers[1] = stereoOut ? (float*)outBufferListPtr->mBuffers[1].mData + bufferOffset : nullptr;
         for (int i = 0; i < frameCount; i++) {
             if (cross_fader < 1.0f) {
                 output_buffers[0][i] = (1 - cross_fader)*outputl_prev[i] + cross_fader*outputl[i];
-                output_buffers[1][i] = (1 - cross_fader)*outputr_prev[i] + cross_fader*outputr[i];
+                if (stereoOut) {
+                    output_buffers[1][i] = (1 - cross_fader)*outputr_prev[i] + cross_fader*outputr[i];
+                }
                 cross_fader += 1.0f/(sampleRate*0.1f); // 0.1 seconds
             }
             else {
                 output_buffers[0][i] = outputl[i];
-                output_buffers[1][i] = outputr[i];
+                if (stereoOut) {
+                    output_buffers[1][i] = outputr[i];
+                }
             }
         }
     }
+
+public:
 	
     // MARK: Member Variables
 
@@ -289,8 +362,11 @@ private:
 	
 	AudioBufferList* inBufferListPtr = nullptr;
 	AudioBufferList* outBufferListPtr = nullptr;
+    bool exceededMaximumFrames = false;
+    int channelCount_ = 2;
 
 public:
+    AUAudioFrameCount maximumFramesToRender = 512;
 
 	// Parameters.
     int modeValue = 0;
@@ -303,6 +379,22 @@ public:
     double resonance_value;
     double saturation_value;
     double mix;
+
+#ifdef KERNEL_TEST
+    float testSampleRate() const { return sampleRate; }
+    int testDelayCount() const { return delay_count; }
+    float testCrossFader() const { return cross_fader; }
+    bool testExceeded() const { return exceededMaximumFrames; }
+    float testDryEnergy() const {
+        float energy = 0.0f;
+        for (int i = 0; i < 64; i++) {
+            float left = dry_delay_buf_l->delayed((TJBox_Float32)i);
+            float right = dry_delay_buf_r->delayed((TJBox_Float32)i);
+            energy += left * left + right * right;
+        }
+        return energy;
+    }
+#endif
 };
 
 #endif /* FilterDSPKernel_hpp */

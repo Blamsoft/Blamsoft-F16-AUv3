@@ -6,7 +6,7 @@ F-16 Filter is Blamsoft's analog-modeled filter as an Audio Unit v3 extension fo
 
 - Audio Unit component (type / subtype / manufacturer, from `F16/AudioUnit/F16AppExtension/Info.plist`): `aufx / fltr / blAm`
 - Bundle IDs: `com.blamsoft.*` (see the Xcode project)
-- Marketing version in the Xcode project: `1.2.0`
+- Marketing version in the Xcode project: `1.2.1`
 
 ## License
 

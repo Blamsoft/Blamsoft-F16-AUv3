@@ -22,11 +22,15 @@
 @end
 
 
+static NSString * const kF16ParametersKey = @"f16.parameters";
+static NSString * const kF16VersionKey = @"f16.version";
+
 @implementation AUv3F16 {
 	// C++ members need to be ivars; they would be copied on access if they were properties.
     F16DSPKernel _kernel;
 
     BufferedInputBus _inputBus;
+    BOOL _restoringState;
 }
 @synthesize parameterTree = _parameterTree;
 
@@ -159,17 +163,93 @@
 	_outputBusArray = [[AUAudioUnitBusArray alloc] initWithAudioUnit:self busType:AUAudioUnitBusTypeOutput busses: @[_outputBus]];
 
 	self.maximumFramesToRender = 512;
+    _kernel.maximumFramesToRender = self.maximumFramesToRender;
 	
 	return self;
 }
 
-#pragma mark - AUAudioUnit Overrides
+// Parameter-tree restore reads values through implementorValueProvider, which
+// returns the kernel. On a fresh load the kernel still has the factory
+// defaults, so writing those values back erases the document GarageBand just
+// restored. Snapshots below are the kernel goals captured at save time, and
+// restore writes them with setValue: (the observer updates the kernel) instead
+// of reading param.value.
 
-- (void)setFullState:(NSDictionary<NSString *,id> *)fullState {
-    [super setFullState:fullState];
+- (NSDictionary<NSString *, NSNumber *> *)f16_parameterSnapshot {
+    NSMutableDictionary<NSString *, NSNumber *> *snapshot = [NSMutableDictionary dictionary];
+    for (AUParameter *param in _parameterTree.allParameters) {
+        snapshot[param.identifier] = @(_kernel.getParameter(param.address));
+    }
+    return snapshot;
+}
+
+- (void)f16_applySnapshot:(NSDictionary *)snapshot {
+    for (AUParameter *param in _parameterTree.allParameters) {
+        id value = snapshot[param.identifier];
+        if ([value isKindOfClass:[NSNumber class]]) {
+            param.value = [(NSNumber *)value floatValue];
+        }
+    }
+}
+
+- (void)f16_syncKernelFromStoredValues {
+    AUImplementorValueProvider provider = _parameterTree.implementorValueProvider;
+    _parameterTree.implementorValueProvider = nil;
     for (AUParameter *param in _parameterTree.allParameters) {
         [param setValue:param.value];
     }
+    _parameterTree.implementorValueProvider = provider;
+}
+
+- (NSMutableDictionary<NSString *, id> *)f16_annotatedState:(NSDictionary<NSString *, id> *)state {
+    NSMutableDictionary<NSString *, id> *annotated = state ? [state mutableCopy] : [NSMutableDictionary dictionary];
+    annotated[kF16ParametersKey] = [self f16_parameterSnapshot];
+    annotated[kF16VersionKey] = @1;
+    return annotated;
+}
+
+- (void)f16_restoreState:(NSDictionary<NSString *, id> *)fullState document:(BOOL)document {
+    if (_restoringState) {
+        if (document) {
+            [super setFullStateForDocument:fullState];
+        } else {
+            [super setFullState:fullState];
+        }
+        return;
+    }
+    _restoringState = YES;
+    id snapshot = fullState[kF16ParametersKey];
+    if (document) {
+        [super setFullStateForDocument:fullState];
+    } else {
+        [super setFullState:fullState];
+    }
+    if ([snapshot isKindOfClass:[NSDictionary class]]) {
+        [self f16_applySnapshot:snapshot];
+    } else {
+        // Documents saved by 1.2.0 have only the parameter-tree archive.
+        [self f16_syncKernelFromStoredValues];
+    }
+    _restoringState = NO;
+}
+
+#pragma mark - AUAudioUnit Overrides
+
+- (NSDictionary<NSString *,id> *)fullState {
+    return [self f16_annotatedState:[super fullState]];
+}
+
+- (NSDictionary<NSString *,id> *)fullStateForDocument {
+    // GarageBand saves the song with this property, then restores it on reopen.
+    return [self f16_annotatedState:[super fullStateForDocument]];
+}
+
+- (void)setFullState:(NSDictionary<NSString *,id> *)fullState {
+    [self f16_restoreState:fullState document:NO];
+}
+
+- (void)setFullStateForDocument:(NSDictionary<NSString *,id> *)fullStateForDocument {
+    [self f16_restoreState:fullStateForDocument document:YES];
 }
 
 - (AUAudioUnitBusArray *)inputBusses {
@@ -197,6 +277,7 @@
 	
 	_inputBus.allocateRenderResources(self.maximumFramesToRender);
 	
+	_kernel.maximumFramesToRender = self.maximumFramesToRender;
 	_kernel.init(self.outputBus.format.channelCount, self.outputBus.format.sampleRate);
 	_kernel.reset();
 	
@@ -248,6 +329,10 @@
 			 AudioBufferList            *outputData,
 			 const AURenderEvent        *realtimeEventListHead,
 			 AURenderPullInputBlock      pullInputBlock) {
+		if (frameCount > state->maximumFramesToRender) {
+			return kAudioUnitErr_TooManyFramesToProcess;
+		}
+
 		AudioUnitRenderActionFlags pullFlags = 0;
 
 		AUAudioUnitStatus err = input->pullInput(&pullFlags, timestamp, frameCount, 0, pullInputBlock);
